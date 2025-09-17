@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Text Us</title>
+<style>
+  :root{--blue:#0077B6;--orange:#FF914D;--sand:#F4D35E;--slate:#2E2E2E}
+  html,body{margin:0;padding:0;background:#0b3e5e;color:#fff;font-family:system-ui,Segoe UI,Roboto,Arial,sans-serif}
+  .wrap{min-height:100dvh;display:grid;place-items:center;padding:28px}
+  .card{max-width:520px;width:100%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);
+        border-radius:18px;padding:22px 20px;backdrop-filter:saturate(140%) blur(8px)}
+  h1{margin:0 0 6px;font-size:22px}
+  p{margin:6px 0 14px;opacity:.9}
+  .actions{display:flex;flex-wrap:wrap;gap:10px}
+  a.btn,button.btn{appearance:none;border:none;cursor:pointer;text-decoration:none;color:#111;
+    background:var(--sand);padding:12px 14px;border-radius:10px;font-weight:700}
+  a.btn.alt{background:var(--orange)}
+  a.btn.dark{background:var(--slate); color:#fff}
+  .hint{margin-top:10px;font-size:12px;opacity:.8}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <h1>Opening your messages…</h1>
+    <p>If it doesn’t open automatically, tap a button below.</p>
+    <div class="actions">
+      <a id="smsLink" class="btn" href="#">Open SMS</a>
+      <a id="waLink"  class="btn alt" href="#" target="_blank" rel="noopener">WhatsApp</a>
+      <a id="telLink" class="btn dark" href="#">Call</a>
+      <button id="copyBtn" class="btn" type="button">Copy message</button>
+    </div>
+    <div class="hint">Tip: Save this page link and share it anywhere (Google Sites, IG bio, QR).</div>
+  </div>
+</div>
+
+<script>
+  // ===== Customize these two lines =====
+  const NUMBER  = "+13059653082";  // your phone number or "" to let user pick contact
+  const MESSAGE = "Hi! I'm interested in a 3-session package in Ravenswood.";
+  // ====================================
+
+  const enc = encodeURIComponent(MESSAGE);
+  const ua  = navigator.userAgent || navigator.vendor || window.opera;
+  const isIOS = /iPad|iPhone|iPod/.test(ua);
+  const isAndroid = /Android/.test(ua);
+
+  function smsHref() {
+    if (NUMBER) {
+      return isIOS ? `sms:${NUMBER}&body=${enc}` : `sms:${NUMBER}?body=${enc}`;
+    } else {
+      return isIOS ? `sms:&body=${enc}` : `sms:?body=${enc}`;
+    }
+  }
+
+  // WhatsApp link: if you have a business number, pass it, otherwise open with text only
+  function waHref() {
+    const digits = NUMBER.replace(/\D/g,'');
+    return digits
+      ? `https://wa.me/${digits}?text=${enc}`
+      : `https://wa.me/?text=${enc}`;
+  }
+
+  function telHref() {
+    return NUMBER ? `tel:${NUMBER}` : '#';
+  }
+
+  // Fill visible links
+  const smsA = document.getElementById('smsLink');
+  const waA  = document.getElementById('waLink');
+  const telA = document.getElementById('telLink');
+  smsA.href = smsHref();
+  waA.href  = waHref();
+  telA.href = telHref();
+
+  // Copy button
+  document.getElementById('copyBtn').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(MESSAGE);
+      alert('Message copied to clipboard');
+    } catch(e) { /* no-op */ }
+  });
+
+  // Auto-redirect to SMS on mobile
+  if (isIOS || isAndroid) {
+    // Use replace so the back button returns the user to the prior page/app
+    window.location.replace(smsHref());
+  }
+</script>
+</body>
+</html>
